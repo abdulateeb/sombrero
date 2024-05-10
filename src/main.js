@@ -44,3 +44,50 @@ function mountShell() {
     overlay: document.getElementById('overlay'),
     status: document.getElementById('status'),
     btnStart: document.getElementById('btn-start'),
+    btnReset: document.getElementById('btn-reset'),
+    setStat(id, value) {
+      const el = document.getElementById(id)
+      if (el) el.textContent = String(value)
+    }
+  }
+}
+
+const state = { running: false, vapor: 16, platforms: [], px: 80, py: 0, vy: 0, storm: 0, goalX: 0 }
+let ui, ctx, W, H
+function reset() {
+  state.vapor = 16
+  state.platforms = [{ x: 40, y: 0, w: 100 }, { x: 200, y: -40, w: 80 }]
+  state.px = 80; state.py = -20; state.vy = 0; state.storm = 0; state.goalX = 0
+  sync()
+}
+function sync() {
+  ui.setStat('stat-vapor', state.vapor)
+  ui.setStat('stat-plat', state.platforms.length)
+  ui.setStat('stat-storm', Math.floor(state.storm))
+}
+function onGround() {
+  for (const p of state.platforms) {
+    if (state.px > p.x && state.px < p.x + p.w && Math.abs(state.py - p.y) < 8 && state.vy >= 0) {
+      state.py = p.y; state.vy = 0; return true
+    }
+  }
+  return false
+}
+function update(dt) {
+  if (!state.running) return
+  state.vy += 90 * dt
+  state.py += state.vy * dt
+  const grounded = onGround()
+  state.storm += dt
+  if (state.storm > 7) {
+    state.storm = 0
+    state.platforms = state.platforms.filter(() => Math.random() > 0.25)
+    if (state.platforms.length < 2) state.platforms.push({ x: state.px - 20, y: state.py + 30, w: 70 })
+    ui.status.textContent = 'Storm shear rewrote platforms'
+    sync()
+  }
+  if (state.px > state.goalX) state.goalX = state.px
+  if (state.goalX > 900 && grounded) {
+    state.running = false
+    ui.status.textContent = 'Far sky reached.'
+    ui.overlay.classList.add('show')
