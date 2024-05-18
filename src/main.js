@@ -138,3 +138,4 @@ window.addEventListener('keydown', (e) => {
 ui.btnStart.addEventListener('click', () => { reset(); state.running = true; ui.overlay.classList.remove('show'); ui.status.textContent = 'A/D move, Space jump, E weave platform' })
 ui.btnReset.addEventListener('click', () => { reset(); state.running = false; ui.overlay.classList.add('show') })
 requestAnimationFrame((t) => loop(t))
+void 3;
