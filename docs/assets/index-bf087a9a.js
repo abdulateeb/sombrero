@@ -1,0 +1,22 @@
+(function(){const r=document.createElement("link").relList;if(r&&r.supports&&r.supports("modulepreload"))return;for(const o of document.querySelectorAll('link[rel="modulepreload"]'))i(o);new MutationObserver(o=>{for(const s of o)if(s.type==="childList")for(const p of s.addedNodes)p.tagName==="LINK"&&p.rel==="modulepreload"&&i(p)}).observe(document,{childList:!0,subtree:!0});function a(o){const s={};return o.integrity&&(s.integrity=o.integrity),o.referrerPolicy&&(s.referrerPolicy=o.referrerPolicy),o.crossOrigin==="use-credentials"?s.credentials="include":o.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function i(o){if(o.ep)return;o.ep=!0;const s=a(o);fetch(o.href,s)}})();function m(e){const r=e.parentElement,a=Math.min(window.devicePixelRatio||1,2),i=r.clientWidth,o=r.clientHeight;e.width=Math.floor(i*a),e.height=Math.floor(o*a),e.style.width=i+"px",e.style.height=o+"px";const s=e.getContext("2d");return s.setTransform(a,0,0,a,0,0),{ctx:s,w:i,h:o,dpr:a}}function v(){const e=document.getElementById("app");return e.innerHTML=`
+    <header class="bar">
+      <h1>Sombrero</h1>
+      <div class="meta"><div>Vapor: <strong id="stat-vapor">0</strong></div><div>Platforms: <strong id="stat-plat">0</strong></div><div>Storm: <strong id="stat-storm">0</strong></div></div>
+    </header>
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="overlay show" id="overlay">
+        <div class="card">
+          <h2>Sombrero</h2>
+          <p>Weave cloud platforms with limited vapor. Storms rewrite open air. Cross the sky without falling through gaps.</p>
+          <div class="row">
+            <button class="btn" id="btn-start" type="button">Start</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="bar">
+      <span id="status">Ready</span>
+      <button class="btn" id="btn-reset" type="button">Reset</button>
+    </footer>
+  `,{canvas:document.getElementById("stage"),overlay:document.getElementById("overlay"),status:document.getElementById("status"),btnStart:document.getElementById("btn-start"),btnReset:document.getElementById("btn-reset"),setStat(r,a){const i=document.getElementById(r);i&&(i.textContent=String(a))}}}const t={running:!1,vapor:16,platforms:[],px:80,py:0,vy:0,storm:0,goalX:0};let n,l,d,c;function f(){t.vapor=16,t.platforms=[{x:40,y:0,w:100},{x:200,y:-40,w:80}],t.px=80,t.py=-20,t.vy=0,t.storm=0,t.goalX=0,u()}function u(){n.setStat("stat-vapor",t.vapor),n.setStat("stat-plat",t.platforms.length),n.setStat("stat-storm",Math.floor(t.storm))}function y(){for(const e of t.platforms)if(t.px>e.x&&t.px<e.x+e.w&&Math.abs(t.py-e.y)<8&&t.vy>=0)return t.py=e.y,t.vy=0,!0;return!1}function g(e){if(!t.running)return;t.vy+=90*e,t.py+=t.vy*e;const r=y();t.storm+=e,t.storm>7&&(t.storm=0,t.platforms=t.platforms.filter(()=>Math.random()>.25),t.platforms.length<2&&t.platforms.push({x:t.px-20,y:t.py+30,w:70}),n.status.textContent="Storm shear rewrote platforms",u()),t.px>t.goalX&&(t.goalX=t.px),t.goalX>900&&r&&(t.running=!1,n.status.textContent="Far sky reached.",n.overlay.classList.add("show")),t.py>220&&(t.running=!1,n.status.textContent="Fell through open air.",n.overlay.classList.add("show"))}function w(){!t.running||t.vapor<=0||(t.vapor-=1,t.platforms.push({x:t.px+30,y:t.py+10,w:70+Math.random()*30}),u())}function x(){l.clearRect(0,0,d,c);const e=t.px-d*.3,r=t.py-c*.5,a=l.createLinearGradient(0,0,0,c);a.addColorStop(0,"#2a2740"),a.addColorStop(1,"#1a1824"),l.fillStyle=a,l.fillRect(0,0,d,c),l.fillStyle="#9a7a5a";for(const i of t.platforms)l.fillRect(i.x-e,i.y-r,i.w,12);l.fillStyle="#e6e0f0",l.fillRect(t.px-e-8,t.py-r-18,16,18),l.fillStyle="#c4b06a",l.fillRect(900-e,-40-r,20,80)}function h(e){const r=performance.now();g(Math.min(.05,(r-e)/1e3)),x(),requestAnimationFrame(()=>h(r))}n=v();(()=>{const e=m(n.canvas);l=e.ctx,d=e.w,c=e.h})();f();window.addEventListener("resize",()=>{const e=m(n.canvas);l=e.ctx,d=e.w,c=e.h});window.addEventListener("keydown",e=>{t.running&&((e.code==="ArrowRight"||e.code==="KeyD")&&(t.px+=12),(e.code==="ArrowLeft"||e.code==="KeyA")&&(t.px-=12),e.code==="Space"&&(e.preventDefault(),y()&&(t.vy=-70)),e.code==="KeyE"&&w())});n.btnStart.addEventListener("click",()=>{f(),t.running=!0,n.overlay.classList.remove("show"),n.status.textContent="A/D move, Space jump, E weave platform"});n.btnReset.addEventListener("click",()=>{f(),t.running=!1,n.overlay.classList.add("show")});requestAnimationFrame(e=>h(e));
